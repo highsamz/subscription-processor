@@ -21,6 +21,8 @@
 	<properties>
 		<java.version>21</java.version>
 		<mapstruct.version>1.5.5.Final</mapstruct.version>
+		<!-- Not on Maven Central yet: install it locally first (see README) -->
+		<karecamq.version>0.1.0-SNAPSHOT</karecamq.version>
 	</properties>
 
 	<dependencies>
@@ -94,6 +96,45 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- Integration tests: disposable PostgreSQL and RabbitMQ (requires Docker) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-testcontainers</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>rabbitmq</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.awaitility</groupId>
+			<artifactId>awaitility</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- KarecaMQ: observes publications and deliveries in RabbitMQ during tests -->
+		<dependency>
+			<groupId>io.github.highsamz</groupId>
+			<artifactId>kareca-rabbitmq</artifactId>
+			<version>${karecamq.version}</version>
+			<scope>test</scope>
+		</dependency>
+
 	</dependencies>
 
 	<build>
@@ -120,6 +161,20 @@
 					</annotationProcessorPaths>
 
 				</configuration>
+			</plugin>
+
+			<!-- Runs integration tests (classes named *IT) in "mvn verify" -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 
 			<plugin>
