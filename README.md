@@ -254,6 +254,35 @@ Unit tests were implemented to cover the following scenarios:
 
 Tests focus on **business logic correctness and message handling behavior**.
 
+### Integration tests
+
+`SubscriptionFlowIT` runs the real application against disposable PostgreSQL and RabbitMQ
+containers ([Testcontainers](https://testcontainers.com/)), and uses
+[KarecaMQ](https://github.com/highsamz/karecamq) to observe RabbitMQ. It checks that:
+
+* a purchase is published, delivered **exactly once**, and activates the subscription;
+* a cancellation of an unknown subscription is delivered once and **not retried**;
+* an invalid event type is delivered once and **not retried**.
+
+Requirements:
+
+* Docker
+* KarecaMQ in the local Maven repository (it is not on Maven Central yet):
+
+```bash
+git clone https://github.com/highsamz/karecamq.git
+cd karecamq && ./mvnw install -DskipTests -DskipITs
+```
+
+Run unit and integration tests:
+
+```bash
+./mvnw verify
+```
+
+`SubscriptionProcessorApplicationTests` also uses the disposable containers, so it no longer needs
+a database running at `postgres:5432`.
+
 ---
 
 ## Running the Service
